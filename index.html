@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movies</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+
+<body class="bg-black">
+    <!-- Navbar Section -->
+    <section>
+        <nav class="navbar navbar-expand-lg bg-body-tertiary fixed-top bg-opacity-75 border-0 rounded-5 p-3"
+            data-bs-theme="dark">
+            <div class="container-fluid">
+                <a class="navbar-brand fw-bolder display-2 text-info" href="#">Movies</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
+                    aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse px-5" id="navbarSupportedContent">
+                    <ul class="navbar-nav mb-2 mb-lg-0" onclick="changeNavigation(event)">
+                        <li class="nav-item px-3">
+                            <a class="btn btn-outline-dark active selected" aria-current="page"
+                                onclick="setCategory('popular')">Popular</a>
+                        </li>
+                        <li class="nav-item px-3">
+                            <a class="btn btn-outline-dark active" aria-current="page"
+                                onclick="setCategory('now playing')">Now
+                                Playing</a>
+                        </li>
+                        <li class="nav-item px-3">
+                            <a class="btn btn-outline-dark active" aria-current="page"
+                                onclick="setCategory('upcoming')">Upcoming</a>
+                        </li>
+                        <li class="nav-item px-3">
+                            <a class="btn btn-outline-dark active" aria-current="page"
+                                onclick="setCategory('top rated')">Top Rated</a>
+                        </li>
+                    </ul>
+                </div>
+                <!-- Cart -->
+                <i id="cart" class="bi bi-cart4 text-white fs-2 position-relative me-3" data-bs-toggle="modal"
+                    data-bs-target="#myModal"
+                    onclick="viewCart(JSON.parse(localStorage.getItem('cartItems')), cartContentElement)">
+                    <span id="cartCount"
+                        class="position-absolute top-50 start-100 translate-middle rounded-circle bg-danger text-white px-2 py-1 fs-6 fw-bold">0</span>
+                </i>
+            </div>
+        </nav>
+    </section>
+
+    <main class="container-fluid row">
+        <!-- Genres Aside -->
+        <aside id="genres" class="col-2 ps-2 mt-5 pt-5 text-white" style="width: 16%;"></aside>
+
+        <!-- Search & Movies Section -->
+        <section class="col-10">
+            <!-- Search Section -->
+            <section class="search-section container-fluid row p-3 mb-3 pt-5 mt-5">
+                <!-- Search by Title -->
+                <div class="search-title col-sm-12 col-md-6 pe-5 mt-3">
+                    <!-- Radio Button (Search by Title) -->
+                    <input id="titleSearch" class="form-check-input" type="radio" name="radio-search" value="1"
+                        onclick="changeActive(this.value)" checked>
+                    <label class="form-check-label text-danger mb-3 ps-2 fw-bold fs-6" for="titleSearch">
+                        Search by Title
+                    </label>
+                    <!-- Best practice is to name id of the input field with a meaningful name + value of radio button e.g. filter-1 -->
+                    <input id="filter-1" class="form-control radio-filter" type="text" placeholder="Search ..."
+                        onkeyup="filterMovies(this.value, 'title')">
+                </div>
+
+                <!-- Search by Rate -->
+                <div class="search-rate col-sm-12 col-md-6 mt-3">
+                    <!-- Radio Button (Search by Rate) -->
+                    <input id="rateSearch" class="form-check-input" type="radio" name="radio-search" value="2"
+                        onclick="changeActive(this.value)">
+                    <label for="rateSearch" class="form-label text-danger mb-3 ps-2 fw-bold fs-6">Search by
+                        Rate</label>
+                    <!-- Best practice is to name id of the input field with a meaningful name + value of radio button e.g. filter-2 -->
+                    <input id="filter-2" class="form-range radio-filter" type="range" min="0" max="10" step="0.1"
+                        value="0" disabled onchange="filterMovies(this.value, 'rate')">
+                    <label for="rateSearchMovies" id="rateSearchValue" class="text-info fs-4 fw-bold">0</label>
+                </div>
+            </section>
+
+            <!-- Movies Section -->
+            <div id="movies" class="container-fluid row"></div>
+
+            <!-- Paggination Section -->
+            <div id="paggination" class="container text-center mt-3">
+                <a class="btn btn-warning px-4 py-2 fs-5 rounded-pill" onclick="prevPage()"> &lt; Prev </a>
+                &nbsp; &nbsp;
+                <span id="pageNumber" class="text-danger fw-bold fs-4">1</span>
+                &nbsp; &nbsp;
+                <a class="btn btn-warning px-4 py-2 fs-5 rounded-pill" onclick="nextPage()"> Next &gt; </a>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal -->
+    <div class="modal fade" id="myModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+        aria-labelledby="staticBackdropLabel" insert>
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="staticBackdropLabel">Cart Movies</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body row bg-black" id="cartContent">
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
+                    <!-- <button type="button" class="btn btn-outline-info">Understood</button> -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+    <script src="./js/movies.js"></script>
+</body>
+
+</html>
